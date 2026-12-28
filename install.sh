@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Isurus one-command installer for Linux (x86_64/aarch64) and macOS (x86_64/arm64).
-# Repository: https://github.com/benthica/isurus
+# Repository: https://github.com/nomancry-inprod/nc
 
 set -eu
 
-REPO="benthica/isurus"
+REPO="nomancry-inprod/nc"
 DEFAULT_VERSION="latest"
 DEFAULT_PREFIX="${HOME:-/usr/local}/.local"
 
@@ -30,7 +30,7 @@ Options:
   -h, --help        Show this help message and exit
 
 Examples:
-  curl -fsSL https://github.com/benthica/isurus/releases/latest/download/install.sh | bash
+  curl -fsSL https://github.com/nomancry-inprod/nc/releases/latest/download/install.sh | bash
   bash scripts/install.sh --version v3.5.0 --prefix /usr/local
   bash scripts/install.sh --from-source --prefix "$HOME/.local"
   bash scripts/install.sh --dry-run
@@ -88,12 +88,12 @@ print_banner() {
         C_BRAND=''; C_DEEP=''; C_OK=''; C_ERR=''; C_MUTED=''; C_RST=''
     fi
     if [ -n "${ISURUS_ASCII:-}" ]; then
-        printf '%b[ISURUS]%b %binstaller%b\n' "$C_BRAND" "$C_RST" "$C_MUTED" "$C_RST"
+        printf '%b[NOMANCRY]%b %binstaller%b\n' "$C_BRAND" "$C_RST" "$C_MUTED" "$C_RST"
     else
-        printf '%b ╦ ╔═╗ ╦ ╦ ╦═╗ ╦ ╦ ╔═╗%b\n' "$C_BRAND" "$C_RST"
-        printf '%b ║ ╚═╗ ║ ║ ╠╦╝ ║ ║ ╚═╗%b\n' "$C_DEEP" "$C_RST"
-        printf '%b ╩ ╚═╝ ╚═╝ ╩╚═ ╚═╝ ╚═╝%b  %binstaller%b\n' "$C_DEEP" "$C_RST" "$C_MUTED" "$C_RST"
-        printf '%b ───────────────────────────%b\n' "$C_MUTED" "$C_RST"
+        printf '%b ╔╗╔ ╔═╗ ╔╦╗ ╔═╗ ╔╗╔ ╔═╗ ╦═╗ ╦ ╦%b\n' "$C_BRAND" "$C_RST"
+        printf '%b ║║║ ║ ║ ║║║ ╠═╣ ║║║ ║   ╠╦╝ ╚╦╝%b\n' "$C_DEEP" "$C_RST"
+        printf '%b ╝╚╝ ╚═╝ ╩ ╩ ╩ ╩ ╝╚╝ ╚═╝ ╩╚═  ╩ %b  %binstaller%b\n' "$C_DEEP" "$C_RST" "$C_MUTED" "$C_RST"
+        printf '%b ───────────────────────────────────────%b\n' "$C_MUTED" "$C_RST"
     fi
 }
 

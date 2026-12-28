@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Isurus one-command installer for Windows (x86_64 and arm64).
 .PARAMETER Version
@@ -19,18 +19,18 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$Repo = "benthica/isurus"
+$Repo = "nomancry-inprod/nc"
 
 function Show-IsurusBanner {
     if ($env:ISURUS_DISPLAY -eq "plain") { return }
     if ($env:ISURUS_DISPLAY -ne "rich" -and [Console]::IsOutputRedirected) { return }
-    $color = if ($env:NO_COLOR) { "Gray" } elseif ($env:ISURUS_THEME -eq "mono") { "White" } else { "Cyan" }
+    $color = if ($env:NO_COLOR) { "Gray" } elseif ($env:ISURUS_THEME -eq "ocean") { "Cyan" } else { "White" }
     if ($env:ISURUS_ASCII) {
-        Write-Host "[ISURUS] installer" -ForegroundColor $color
+        Write-Host "[NOMANCRY] installer" -ForegroundColor $color
     } else {
-        Write-Host " ╦ ╔═╗ ╦ ╦ ╦═╗ ╦ ╦ ╔═╗" -ForegroundColor $color
-        Write-Host " ║ ╚═╗ ║ ║ ╠╦╝ ║ ║ ╚═╗" -ForegroundColor Blue
-        Write-Host " ╩ ╚═╝ ╚═╝ ╩╚═ ╚═╝ ╚═╝  installer" -ForegroundColor Blue
+        Write-Host " ╔╗╔ ╔═╗ ╔╦╗ ╔═╗ ╔╗╔ ╔═╗ ╦═╗ ╦ ╦" -ForegroundColor $color
+        Write-Host " ║║║ ║ ║ ║║║ ╠═╣ ║║║ ║   ╠╦╝ ╚╦╝" -ForegroundColor DarkGray
+        Write-Host " ╝╚╝ ╚═╝ ╩ ╩ ╩ ╩ ╝╚╝ ╚═╝ ╩╚═  ╩   installer" -ForegroundColor DarkGray
     }
 }
 
