@@ -4,22 +4,37 @@
 
 # setup-nc
 
-Official GitHub Action and one-line installers for **[NC](https://github.com/nomancry-inprod/nc)** across Linux (`x86_64`, `arm64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`) with SHA-256 verification.
+Official GitHub Action and one-line installers for **[NC](https://github.com/nomancry-inprod/nc)** across Linux (`x86_64`, `arm64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`, `arm64`) with SHA-256 verification and runner tool caching.
 
 ## GitHub Action Usage
 
 ```yaml
 - uses: nomancry-inprod/setup-nc@v1
   with:
-    version: latest # or v3.5.0
-- run: nc check --manifest isurus.toml
-- run: nc audit --sarif src/main.isr > isurus.sarif
+    version: latest # or v3.6.0
+- run: nc check --manifest nc.toml
+- run: nc audit --sarif src/main.nc > nc.sarif
 ```
+
+### Inputs
+
+| Input | Default | Description |
+| --- | --- | --- |
+| `version` | `latest` | NC version to install (e.g. `v3.6.0`, `3.6.0`, or `latest`) |
+| `github-token` | `${{ github.token }}` | GitHub token used to resolve the latest release without rate limits |
+| `verify-sha256` | `"true"` | Verify the downloaded release archive against `SHA256SUMS` |
+
+### Outputs
+
+| Output | Description |
+| --- | --- |
+| `version` | Resolved bare NC version (e.g. `3.6.0`) |
+| `bin-path` | Absolute path to the installed `nc` binary |
 
 ### Capability Escalation Gate (`--autonomy-gate`)
 
 ```yaml
-- run: nc audit --diff --autonomy-gate old/main.isr new/main.isr
+- run: nc audit --diff --autonomy-gate old/main.nc new/main.nc
 ```
 
 Exits `0` when safe (no unexpected capability escalation) and `2` when human review is required.
@@ -35,3 +50,5 @@ curl -fsSL https://raw.githubusercontent.com/nomancry-inprod/setup-nc/main/insta
 ```powershell
 irm https://raw.githubusercontent.com/nomancry-inprod/setup-nc/main/install.ps1 | iex
 ```
+
+Both installers support pinning a version (e.g. `v3.6.0`), custom install prefixes, and dry-run inspection (`--dry-run` / `-DryRun`).
