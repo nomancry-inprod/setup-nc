@@ -23,7 +23,7 @@ outputs:
     description: "Resolved bare Isurus version (e.g., 3.5.0)."
     value: ${{ steps.install.outputs.version }}
   bin-path:
-    description: "Absolute path to the installed isurus binary."
+    description: "Absolute path to the installed nc binary."
     value: ${{ steps.install.outputs.bin-path }}
 
 runs:
@@ -35,11 +35,11 @@ runs:
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        ISURUS_VERSION: ${{ inputs.version }}
-        ISURUS_VERIFY_SHA256: ${{ inputs.verify-sha256 }}
+        NC_VERSION: ${{ inputs.version }}
+        NC_VERIFY_SHA256: ${{ inputs.verify-sha256 }}
       run: |
         set -euo pipefail
-        VER="${ISURUS_VERSION}"
+        VER="${NC_VERSION}"
         if [ "${VER}" = "latest" ]; then
           AUTH_HEADER=()
           if [ -n "${GITHUB_TOKEN:-}" ]; then
@@ -54,26 +54,26 @@ runs:
         OS="$(uname -s)"
         ARCH="$(uname -m)"
         case "${OS}-${ARCH}" in
-          Linux-x86_64|Linux-amd64)   ASSET="isurus-linux-x86_64.tar.gz" ;;
-          Linux-aarch64|Linux-arm64)  ASSET="isurus-linux-arm64.tar.gz" ;;
-          Darwin-arm64|Darwin-aarch64) ASSET="isurus-macos-arm64.tar.gz" ;;
-          Darwin-x86_64|Darwin-amd64) ASSET="isurus-macos-x86_64.tar.gz" ;;
+          Linux-x86_64|Linux-amd64)   ASSET="nc-linux-x86_64.tar.gz" ;;
+          Linux-aarch64|Linux-arm64)  ASSET="nc-linux-arm64.tar.gz" ;;
+          Darwin-arm64|Darwin-aarch64) ASSET="nc-macos-arm64.tar.gz" ;;
+          Darwin-x86_64|Darwin-amd64) ASSET="nc-macos-x86_64.tar.gz" ;;
           *) echo "Unsupported platform: ${OS}-${ARCH}" >&2; exit 1 ;;
         esac
         BASE_URL="https://github.com/nomancry-inprod/nc/releases/download/${TAG}"
-        INSTALL_DIR="${RUNNER_TOOL_CACHE}/isurus/${BARE}/${ARCH}"
+        INSTALL_DIR="${RUNNER_TOOL_CACHE}/nc/${BARE}/${ARCH}"
         mkdir -p "${INSTALL_DIR}"
-        if [ -x "${INSTALL_DIR}/isurus" ]; then
+        if [ -x "${INSTALL_DIR}/nc" ]; then
           echo "${INSTALL_DIR}" >> "${GITHUB_PATH}"
           echo "version=${BARE}" >> "${GITHUB_OUTPUT}"
-          echo "bin-path=${INSTALL_DIR}/isurus" >> "${GITHUB_OUTPUT}"
-          "${INSTALL_DIR}/isurus" --version
+          echo "bin-path=${INSTALL_DIR}/nc" >> "${GITHUB_OUTPUT}"
+          "${INSTALL_DIR}/nc" --version
           exit 0
         fi
         TMP_DIR="$(mktemp -d)"
         trap 'rm -rf "${TMP_DIR}"' EXIT
         curl -fsSL "${BASE_URL}/${ASSET}" -o "${TMP_DIR}/${ASSET}"
-        if [ "${ISURUS_VERIFY_SHA256}" = "true" ]; then
+        if [ "${NC_VERIFY_SHA256}" = "true" ]; then
           curl -fsSL "${BASE_URL}/SHA256SUMS" -o "${TMP_DIR}/SHA256SUMS"
           cd "${TMP_DIR}"
           if command -v sha256sum >/dev/null 2>&1; then
@@ -84,11 +84,11 @@ runs:
           cd - >/dev/null
         fi
         tar -xzf "${TMP_DIR}/${ASSET}" -C "${INSTALL_DIR}"
-        chmod +x "${INSTALL_DIR}/isurus"
+        chmod +x "${INSTALL_DIR}/nc"
         echo "${INSTALL_DIR}" >> "${GITHUB_PATH}"
         echo "version=${BARE}" >> "${GITHUB_OUTPUT}"
-        echo "bin-path=${INSTALL_DIR}/isurus" >> "${GITHUB_OUTPUT}"
-        "${INSTALL_DIR}/isurus" --version
+        echo "bin-path=${INSTALL_DIR}/nc" >> "${GITHUB_OUTPUT}"
+        "${INSTALL_DIR}/nc" --version
 
     - name: Install Isurus (Windows)
       id: install_win
@@ -96,11 +96,11 @@ runs:
       shell: pwsh
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        ISURUS_VERSION: ${{ inputs.version }}
-        ISURUS_VERIFY_SHA256: ${{ inputs.verify-sha256 }}
+        NC_VERSION: ${{ inputs.version }}
+        NC_VERIFY_SHA256: ${{ inputs.verify-sha256 }}
       run: |
         $ErrorActionPreference = "Stop"
-        $ver = $env:ISURUS_VERSION
+        $ver = $env:NC_VERSION
         if ($ver -eq "latest") {
           $headers = @{}
           if ($env:GITHUB_TOKEN) { $headers["Authorization"] = "Bearer $($env:GITHUB_TOKEN)" }
@@ -108,15 +108,15 @@ runs:
           $ver = $rel.tag_name
         }
         if ($ver.StartsWith("v")) { $tag = $ver; $bare = $ver.Substring(1) } else { $tag = "v$ver"; $bare = $ver }
-        $asset = "isurus-windows-x86_64.zip"
+        $asset = "nc-windows-x86_64.zip"
         $baseUrl = "https://github.com/nomancry-inprod/nc/releases/download/$tag"
-        $installDir = Join-Path $env:RUNNER_TOOL_CACHE "isurus\$bare\x64"
+        $installDir = Join-Path $env:RUNNER_TOOL_CACHE "nc\$bare\x64"
         New-Item -ItemType Directory -Force -Path $installDir | Out-Null
-        $tmpDir = Join-Path $env:RUNNER_TEMP "isurus-dl-$bare"
+        $tmpDir = Join-Path $env:RUNNER_TEMP "nc-dl-$bare"
         New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
         $zipPath = Join-Path $tmpDir $asset
         Invoke-WebRequest -Uri "$baseUrl/$asset" -OutFile $zipPath
-        if ($env:ISURUS_VERIFY_SHA256 -eq "true") {
+        if ($env:NC_VERIFY_SHA256 -eq "true") {
           $sumsPath = Join-Path $tmpDir "SHA256SUMS"
           Invoke-WebRequest -Uri "$baseUrl/SHA256SUMS" -OutFile $sumsPath
           $escapedAsset = [regex]::Escape($asset)
@@ -130,8 +130,8 @@ runs:
         Remove-Item -Recurse -Force $tmpDir
         $installDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
         "version=$bare" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-        "bin-path=$(Join-Path $installDir 'isurus.exe')" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-        & (Join-Path $installDir "isurus.exe") --version
+        "bin-path=$(Join-Path $installDir 'nc.exe')" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+        & (Join-Path $installDir "nc.exe") --version
 
     - name: Expose Outputs
       id: install
