@@ -12,14 +12,14 @@ Official GitHub Action and one-line installers for **[NC](https://github.com/nom
 - uses: nomancry-inprod/setup-nc@v1
   with:
     version: latest # or v3.5.0
-- run: isurus check --manifest isurus.toml
-- run: isurus audit --sarif src/main.isr > isurus.sarif
+- run: nc check --manifest isurus.toml
+- run: nc audit --sarif src/main.isr > isurus.sarif
 ```
 
 ### Capability Escalation Gate (`--autonomy-gate`)
 
 ```yaml
-- run: isurus audit --diff --autonomy-gate old/main.isr new/main.isr
+- run: nc audit --diff --autonomy-gate old/main.isr new/main.isr
 ```
 
 Exits `0` when safe (no unexpected capability escalation) and `2` when human review is required.
