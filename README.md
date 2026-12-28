@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/brand/banner.jpg" width="100%" alt="Setup Isurus banner">
+  <img src="assets/brand/banner.jpg" width="100%" alt="Setup NC banner">
 </p>
 
-# setup-isurus
+# setup-nc
 
-Official GitHub Action and one-line installers for **[Isurus](https://github.com/nomancry-inprod/nc)** across Linux (`x86_64`, `arm64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`) with SHA-256 verification.
+Official GitHub Action and one-line installers for **[NC](https://github.com/nomancry-inprod/nc)** across Linux (`x86_64`, `arm64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`) with SHA-256 verification.
 
 ## GitHub Action Usage
 
@@ -28,10 +28,10 @@ Exits `0` when safe (no unexpected capability escalation) and `2` when human rev
 
 **macOS / Linux:**
 ```sh
-curl -fsSL https://raw.githubusercontent.com/nomancry-inprod/setup-isurus/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/nomancry-inprod/setup-nc/main/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 ```powershell
-irm https://raw.githubusercontent.com/nomancry-inprod/setup-isurus/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/nomancry-inprod/setup-nc/main/install.ps1 | iex
 ```
