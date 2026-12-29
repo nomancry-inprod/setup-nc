@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/brand/banner.jpg" width="100%" alt="Setup NC banner">
+  <img src="assets/brand/logo-y2k.png" width="280" alt="setup-nc logo">
 </p>
 
 # setup-nc
