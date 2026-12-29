@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/brand/logo-y2k.png" width="280" alt="setup-nc logo">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/orbit-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/orbit-light.png">
+    <img src="assets/brand/orbit-light.png" width="280" alt="setup-nc logo">
+  </picture>
 </p>
 
 # setup-nc
