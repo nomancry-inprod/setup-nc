@@ -4,7 +4,7 @@
 
 # setup-nc
 
-Official GitHub Action and one-line installers for **[NC](https://github.com/nomancry-inprod/nc)** across Linux (`x86_64`, `arm64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`, `arm64`) with SHA-256 verification and runner tool caching.
+Official GitHub Action and one-line installers for **[NC](https://github.com/nomancry-inprod/nomancry)** across Linux (`x86_64`, `arm64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`, `arm64`) with SHA-256 verification and runner tool caching.
 
 ## GitHub Action Usage
 

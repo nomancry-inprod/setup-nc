@@ -1,14 +1,14 @@
-# AGENTS.md — `nomancry-inprod/setup-nc`
+# AGENTS.md: `nomancry-inprod/setup-nc`
 
 Instructions for AI coding agents and automated contributors working in this repository.
 
 ## 1. Repository Purpose & Invariants
 
-`nomancry-inprod/setup-nc` provides the official composite GitHub Action and one-line installer scripts for **[NC](https://github.com/nomancry-inprod/nc)** across Linux (`x86_64`, `arm64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`, `arm64`).
+`nomancry-inprod/setup-nc` provides the official composite GitHub Action and one-line installer scripts for **[NC](https://github.com/nomancry-inprod/nomancry)** across Linux (`x86_64`, `arm64`), macOS (`arm64`, `x86_64`), and Windows (`x86_64`, `arm64`).
 
 **Non-negotiable invariants:**
-- **SHA-256 verification:** Release archives downloaded by `action.yml`, `install.sh`, and `install.ps1` MUST be verified against `SHA256SUMS` from `https://github.com/nomancry-inprod/nc/releases/` before extraction or installation (only bypassable via explicit `verify-sha256: "false"` input in `action.yml`).
-- **Release source:** All release downloads and API queries MUST target `nomancry-inprod/nc`.
+- **SHA-256 verification:** Release archives downloaded by `action.yml`, `install.sh`, and `install.ps1` MUST be verified against `SHA256SUMS` from `https://github.com/nomancry-inprod/nomancry/releases/` before extraction or installation (only bypassable via explicit `verify-sha256: "false"` input in `action.yml`).
+- **Release source:** All release downloads and API queries MUST target `nomancry-inprod/nomancry`.
 - **Tool caching (GitHub Action):** `action.yml` caches installed binaries under `${RUNNER_TOOL_CACHE}/nc/<version>/<arch>`, appends the install directory to `GITHUB_PATH`, and exports `version` and `bin-path` outputs.
 - **Cross-platform support:** Keep Unix (`action.yml` bash step, `install.sh`) and Windows (`action.yml` pwsh step, `install.ps1`) behavior aligned.
 - **Temporary cleanup:** Downloaded archives and `SHA256SUMS` are written to temporary directories and removed on exit.
