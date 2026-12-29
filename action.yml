@@ -1,12 +1,12 @@
-name: "Setup Isurus"
-description: "Install the Isurus compiler (Linux, macOS, Windows) with SHA-256 verification and tool caching."
+name: "Setup NC"
+description: "Install the NC compiler (Linux, macOS, Windows) with SHA-256 verification and tool caching."
 branding:
   icon: "shield"
   color: "orange"
 
 inputs:
   version:
-    description: "Isurus version to install (e.g., v3.5.0, 3.5.0, or latest)."
+    description: "NC version to install (e.g., v3.6.0, 3.6.0, or latest)."
     required: false
     default: "latest"
   github-token:
@@ -20,7 +20,7 @@ inputs:
 
 outputs:
   version:
-    description: "Resolved bare Isurus version (e.g., 3.5.0)."
+    description: "Resolved bare NC version (e.g., 3.6.0)."
     value: ${{ steps.install.outputs.version }}
   bin-path:
     description: "Absolute path to the installed nc binary."
@@ -29,7 +29,7 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - name: Install Isurus (Unix)
+    - name: Install NC (Unix)
       id: install_unix
       if: runner.os != 'Windows'
       shell: bash
@@ -45,7 +45,7 @@ runs:
           if [ -n "${GITHUB_TOKEN:-}" ]; then
             AUTH_HEADER=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
           fi
-          VER=$(curl -fsSL "${AUTH_HEADER[@]}" https://api.github.com/repos/nomancry-inprod/nc/releases/latest | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
+          VER=$(curl -fsSL "${AUTH_HEADER[@]}" https://api.github.com/repos/nomancry-inprod/nomancry/releases/latest | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
         fi
         case "${VER}" in
           v*) TAG="${VER}"; BARE="${VER#v}" ;;
@@ -60,7 +60,7 @@ runs:
           Darwin-x86_64|Darwin-amd64) ASSET="nc-macos-x86_64.tar.gz" ;;
           *) echo "Unsupported platform: ${OS}-${ARCH}" >&2; exit 1 ;;
         esac
-        BASE_URL="https://github.com/nomancry-inprod/nc/releases/download/${TAG}"
+        BASE_URL="https://github.com/nomancry-inprod/nomancry/releases/download/${TAG}"
         INSTALL_DIR="${RUNNER_TOOL_CACHE}/nc/${BARE}/${ARCH}"
         mkdir -p "${INSTALL_DIR}"
         if [ -x "${INSTALL_DIR}/nc" ]; then
@@ -90,7 +90,7 @@ runs:
         echo "bin-path=${INSTALL_DIR}/nc" >> "${GITHUB_OUTPUT}"
         "${INSTALL_DIR}/nc" --version
 
-    - name: Install Isurus (Windows)
+    - name: Install NC (Windows)
       id: install_win
       if: runner.os == 'Windows'
       shell: pwsh
@@ -104,12 +104,12 @@ runs:
         if ($ver -eq "latest") {
           $headers = @{}
           if ($env:GITHUB_TOKEN) { $headers["Authorization"] = "Bearer $($env:GITHUB_TOKEN)" }
-          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/nomancry-inprod/nc/releases/latest" -Headers $headers
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/nomancry-inprod/nomancry/releases/latest" -Headers $headers
           $ver = $rel.tag_name
         }
         if ($ver.StartsWith("v")) { $tag = $ver; $bare = $ver.Substring(1) } else { $tag = "v$ver"; $bare = $ver }
         $asset = "nc-windows-x86_64.zip"
-        $baseUrl = "https://github.com/nomancry-inprod/nc/releases/download/$tag"
+        $baseUrl = "https://github.com/nomancry-inprod/nomancry/releases/download/$tag"
         $installDir = Join-Path $env:RUNNER_TOOL_CACHE "nc\$bare\x64"
         New-Item -ItemType Directory -Force -Path $installDir | Out-Null
         $tmpDir = Join-Path $env:RUNNER_TEMP "nc-dl-$bare"
