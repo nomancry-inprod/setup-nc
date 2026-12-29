@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Isurus one-command installer for Linux (x86_64/aarch64) and macOS (x86_64/arm64).
+# Nomancry one-command installer for Linux (x86_64/aarch64) and macOS (x86_64/arm64).
 # Repository: https://github.com/nomancry-inprod/nc
 
 set -eu
@@ -8,8 +8,8 @@ REPO="nomancry-inprod/nc"
 DEFAULT_VERSION="latest"
 DEFAULT_PREFIX="${HOME:-/usr/local}/.local"
 
-VERSION="${ISURUS_VERSION:-$DEFAULT_VERSION}"
-PREFIX="${ISURUS_PREFIX:-$DEFAULT_PREFIX}"
+VERSION="${NC_VERSION:-$DEFAULT_VERSION}"
+PREFIX="${NC_PREFIX:-$DEFAULT_PREFIX}"
 FROM_SOURCE=0
 DRY_RUN=0
 
@@ -17,13 +17,13 @@ usage() {
     cat <<'EOF'
 Usage: install.sh [OPTIONS]
 
-Install the Isurus compiler binary from GitHub Releases or build from source.
+Install the Nomancry compiler binary from GitHub Releases or build from source.
 
 Options:
   --version <ver>   Release version to install (e.g. 3.5.0, v3.5.0, or latest)
-                    [default: latest; env: ISURUS_VERSION]
-  --prefix <dir>    Installation prefix; binary installs to <dir>/bin/isurus
-                    [default: $HOME/.local; env: ISURUS_PREFIX]
+                    [default: latest; env: NC_VERSION]
+  --prefix <dir>    Installation prefix; binary installs to <dir>/bin/nc
+                    [default: $HOME/.local; env: NC_PREFIX]
   --from-source     Build and install from source using cargo
   --dry-run         Print detected OS/arch, URLs, and install plan without
                     downloading or modifying any files
@@ -38,7 +38,7 @@ EOF
 }
 
 is_rich_term() {
-    case "${ISURUS_DISPLAY:-}" in
+    case "${NC_DISPLAY:-}" in
         rich) return 0 ;;
         plain) return 1 ;;
     esac
@@ -53,7 +53,7 @@ use_color() {
 
 theme_colors() {
     local theme
-    theme="$(printf '%s' "${ISURUS_THEME:-ocean}" | tr '[:upper:]' '[:lower:]')"
+    theme="$(printf '%s' "${NC_THEME:-ocean}" | tr '[:upper:]' '[:lower:]')"
     case "$theme" in
         black-ocean|blackocean|abyss|dark)
             C_BRAND='\033[1;38;2;103;232;249m'
@@ -87,7 +87,7 @@ print_banner() {
     else
         C_BRAND=''; C_DEEP=''; C_OK=''; C_ERR=''; C_MUTED=''; C_RST=''
     fi
-    if [ -n "${ISURUS_ASCII:-}" ]; then
+    if [ -n "${NC_ASCII:-}" ]; then
         printf '%b[NOMANCRY]%b %binstaller%b\n' "$C_BRAND" "$C_RST" "$C_MUTED" "$C_RST"
     else
         printf '%b ╔╗╔ ╔═╗ ╔╦╗ ╔═╗ ╔╗╔ ╔═╗ ╦═╗ ╦ ╦%b\n' "$C_BRAND" "$C_RST"
@@ -101,12 +101,12 @@ log() {
     if is_rich_term; then
         if use_color; then
             theme_colors
-            printf '  %b%9s%b %s\n' "$C_BRAND" "isurus" "$C_RST" "$*"
+            printf '  %b%9s%b %s\n' "$C_BRAND" "nc" "$C_RST" "$*"
         else
-            printf '  %9s %s\n' "isurus" "$*"
+            printf '  %9s %s\n' "nc" "$*"
         fi
     else
-        printf 'isurus-install: %s\n' "$*"
+        printf 'nc-install: %s\n' "$*"
     fi
 }
 
@@ -119,7 +119,7 @@ log_ok() {
             printf '  %9s %s\n' "done" "$*"
         fi
     else
-        printf 'isurus-install: %s\n' "$*"
+        printf 'nc-install: %s\n' "$*"
     fi
 }
 
@@ -128,7 +128,7 @@ err() {
         theme_colors
         printf '  %b%9s%b %s\n' "$C_ERR" "error" "$C_RST" "$*" >&2
     else
-        printf 'isurus-install: error: %s\n' "$*" >&2
+        printf 'nc-install: error: %s\n' "$*" >&2
     fi
     exit 1
 }
@@ -162,7 +162,7 @@ detect_platform() {
         *) err "unsupported CPU architecture: $raw_arch" ;;
     esac
 
-    ASSET="isurus-${OS_NAME}-${ARCH_NAME}.tar.gz"
+    ASSET="nc-${OS_NAME}-${ARCH_NAME}.tar.gz"
 }
 
 check_downloader() {
@@ -229,7 +229,7 @@ check_c_compiler() {
     elif command -v clang >/dev/null 2>&1; then
         log "C compiler detected: $(command -v clang) (note: install a 'cc' symlink if needed)"
     else
-        log "warning: no C compiler ('cc') found on PATH. Isurus emits ISO C99 and requires cc/gcc/clang to build native binaries."
+        log "warning: no C compiler ('cc') found on PATH. Nomancry emits ISO C99 and requires cc/gcc/clang to build native binaries."
     fi
 }
 
@@ -289,7 +289,7 @@ print_banner
 detect_platform
 VERSION="$(normalize_version "$VERSION")"
 BIN_DIR="${PREFIX%/}/bin"
-DEST_BIN="${BIN_DIR}/isurus"
+DEST_BIN="${BIN_DIR}/nc"
 
 if [ "$VERSION" = "latest" ]; then
     BASE_URL="https://github.com/${REPO}/releases/latest/download"
@@ -307,7 +307,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
     log "prefix: ${PREFIX}"
     log "destination: ${DEST_BIN}"
     if [ "$FROM_SOURCE" -eq 1 ]; then
-        log "command: cargo build --release && install -m 0755 target/release/isurus ${DEST_BIN}"
+        log "command: cargo build --release && install -m 0755 target/release/nc ${DEST_BIN}"
     else
         log "asset: ${ASSET}"
         log "asset url: ${ASSET_URL}"
@@ -320,10 +320,10 @@ fi
 
 if [ "$FROM_SOURCE" -eq 1 ]; then
     command -v cargo >/dev/null 2>&1 || err "cargo is required for --from-source installation"
-    log "building Isurus from source with cargo build --release..."
+    log "building Nomancry from source with cargo build --release..."
     cargo build --release
     mkdir -p "$BIN_DIR"
-    install -m 0755 "target/release/isurus" "$DEST_BIN"
+    install -m 0755 "target/release/nc" "$DEST_BIN"
     log_ok "installed ${DEST_BIN}"
     check_c_compiler
     print_path_hint "$BIN_DIR"
@@ -331,7 +331,7 @@ if [ "$FROM_SOURCE" -eq 1 ]; then
 fi
 
 check_downloader
-TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/isurus-install.XXXXXX")"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/nc-install.XXXXXX")"
 trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
 
 ARCHIVE_PATH="${TMP_DIR}/${ASSET}"
@@ -348,9 +348,9 @@ verify_checksum "$ARCHIVE_PATH" "$ASSET" "$SUMS_PATH"
 log "extracting ${ASSET}"
 tar -xzf "$ARCHIVE_PATH" -C "$TMP_DIR"
 
-SRC_BIN="$(find "$TMP_DIR" -maxdepth 3 -type f -name "isurus" | head -n 1 || true)"
+SRC_BIN="$(find "$TMP_DIR" -maxdepth 3 -type f -name "nc" | head -n 1 || true)"
 if [ -z "$SRC_BIN" ]; then
-    err "extracted archive did not contain an 'isurus' binary"
+    err "extracted archive did not contain an 'nc' binary"
 fi
 
 mkdir -p "$BIN_DIR"

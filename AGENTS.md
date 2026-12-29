@@ -54,8 +54,8 @@ pwsh -NoProfile -Command "\$e=\$null; [void][System.Management.Automation.Langua
 - Use **strict `nc` / `nomancry-inprod` / `.nc`-only branding** in all new documentation, Action metadata, installer scripts, examples, and commit messages.
 - Do not introduce legacy compiler/org names or `.isr` extensions.
 - **Known cleanup debt (track in a separate code PR, not docs-only PRs):**
-  - `action.yml` still contains legacy display strings (`"Setup Isurus"`, `"Install Isurus"`).
-  - `install.sh` and `install.ps1` still contain legacy binary/asset/env identifiers (`isurus`, `ISURUS_VERSION`, `ISURUS_PREFIX`).
+  - `action.yml` still contains legacy display strings (`"Setup Nomancry"`, `"Install Nomancry"`).
+  - `install.sh` and `install.ps1` still contain legacy binary/asset/env identifiers (`nc`, `NC_VERSION`, `NC_PREFIX`).
 
 ## 6. Pull Request & Merge Workflow
 
