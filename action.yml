@@ -17,6 +17,14 @@ inputs:
     description: "Verify downloaded archive against SHA256SUMS."
     required: false
     default: "true"
+  audit-pr:
+    description: "Run nc audit --diff --autonomy-gate against audit-base-ref and append a capability summary to GITHUB_STEP_SUMMARY."
+    required: false
+    default: "false"
+  audit-base-ref:
+    description: "Git base ref used when audit-pr is true."
+    required: false
+    default: "origin/main"
 
 outputs:
   version:
@@ -144,3 +152,84 @@ runs:
           echo "version=${{ steps.install_unix.outputs.version }}" >> "${GITHUB_OUTPUT}"
           echo "bin-path=${{ steps.install_unix.outputs.bin-path }}" >> "${GITHUB_OUTPUT}"
         fi
+
+    - name: Audit PR Capability Gate
+      if: inputs.audit-pr == 'true' && runner.os != 'Windows'
+      shell: bash
+      env:
+        AUDIT_BASE_REF: ${{ inputs.audit-base-ref }}
+        NC_BIN: ${{ steps.install_unix.outputs.bin-path }}
+      run: |
+        set -euo pipefail
+        BASE_REF="${AUDIT_BASE_REF}"
+        NC="${NC_BIN}"
+        if [ ! -x "${NC}" ]; then
+          NC="nc"
+        fi
+
+        if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+          echo "::error::audit-pr requires a git working tree (run actions/checkout first)."
+          exit 1
+        fi
+
+        if ! git rev-parse --verify "${BASE_REF}" >/dev/null 2>&1; then
+          echo "::error::Base ref '${BASE_REF}' not found. Ensure actions/checkout fetches sufficient history (e.g., fetch-depth: 0) or pass a valid audit-base-ref."
+          exit 1
+        fi
+
+        TMP_DIR="$(mktemp -d)"
+        trap 'rm -rf "${TMP_DIR}"' EXIT
+
+        SUMMARY_FILE="${GITHUB_STEP_SUMMARY:-/dev/null}"
+        {
+          echo "## NC Capability Gate (\`${BASE_REF}...HEAD\`)"
+          echo ""
+        } >> "${SUMMARY_FILE}"
+
+        CHANGED_LIST="$(git diff --name-only --diff-filter=AM "${BASE_REF}...HEAD" -- '*.nc')"
+        if [ -z "${CHANGED_LIST}" ]; then
+          echo "No added or modified \`.nc\` files detected." >> "${SUMMARY_FILE}"
+          exit 0
+        fi
+
+        {
+          echo "| File | Status | Result |"
+          echo "| --- | --- | --- |"
+        } >> "${SUMMARY_FILE}"
+
+        EXIT_CODE=0
+        while IFS= read -r FILE; do
+          [ -n "${FILE}" ] || continue
+          [ -f "${FILE}" ] || continue
+          OLD_FILE="${TMP_DIR}/old.nc"
+          if git cat-file -e "${BASE_REF}:${FILE}" 2>/dev/null; then
+            git show "${BASE_REF}:${FILE}" > "${OLD_FILE}"
+          else
+            : > "${OLD_FILE}"
+          fi
+
+          set +e
+          GATE_OUT="$("${NC}" audit --diff --autonomy-gate "${OLD_FILE}" "${FILE}" 2>&1)"
+          RC=$?
+          set -e
+
+          GATE_OUT_FLAT="$(printf '%s' "${GATE_OUT}" | tr '\r\n' ' ' | sed 's/|/\\|/g')"
+          if [ "${RC}" -eq 0 ]; then
+            STATUS="PASS"
+          elif [ "${RC}" -eq 2 ]; then
+            STATUS="ESCALATE"
+            EXIT_CODE=2
+            echo "::error file=${FILE}::NC autonomy gate escalated capability/contract changes: ${GATE_OUT_FLAT}"
+          else
+            STATUS="ERROR (exit ${RC})"
+            if [ "${EXIT_CODE}" -eq 0 ]; then
+              EXIT_CODE=1
+            fi
+            echo "::error file=${FILE}::nc audit --diff --autonomy-gate failed (exit ${RC}): ${GATE_OUT_FLAT}"
+          fi
+
+          echo "| \`${FILE}\` | ${STATUS} | \`${GATE_OUT_FLAT}\` |" >> "${SUMMARY_FILE}"
+          echo "${FILE}: ${STATUS} - ${GATE_OUT}"
+        done <<< "${CHANGED_LIST}"
+
+        exit "${EXIT_CODE}"

@@ -27,6 +27,8 @@ Official GitHub Action and one-line installers for **[NC](https://github.com/nom
 | `version` | `latest` | NC version to install (e.g. `v3.6.0`, `3.6.0`, or `latest`) |
 | `github-token` | `${{ github.token }}` | GitHub token used to resolve the latest release without rate limits |
 | `verify-sha256` | `"true"` | Verify the downloaded release archive against `SHA256SUMS` |
+| `audit-pr` | `"false"` | Run `nc audit --diff --autonomy-gate` against `audit-base-ref` and append a capability summary to `GITHUB_STEP_SUMMARY` (Linux/macOS) |
+| `audit-base-ref` | `"origin/main"` | Git base ref used when `audit-pr` is `"true"` |
 
 ### Outputs
 
@@ -42,6 +44,18 @@ Official GitHub Action and one-line installers for **[NC](https://github.com/nom
 ```
 
 Exits `0` when safe (no unexpected capability escalation) and `2` when human review is required.
+
+To run this gate automatically on added/modified `.nc` files in a pull request and publish a summary table to `$GITHUB_STEP_SUMMARY` (Linux/macOS runners):
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: nomancry-inprod/setup-nc@v1
+  with:
+    audit-pr: "true"
+    audit-base-ref: "origin/main"
+```
 
 ## One-Line Installers
 
