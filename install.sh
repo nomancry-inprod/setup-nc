@@ -21,7 +21,7 @@ installer automatically falls back to building the requested release tag from
 source with cargo.
 
 Options:
-  --version <ver>    Release version to install (e.g. 0.0.41, v0.0.41, or latest)
+  --version <ver>    Release version to install (e.g. 0.0.43, v0.0.43, or latest)
                      [default: latest; env: NC_VERSION]
   --prefix <dir>     Installation prefix; binary installs to <dir>/bin/nc
                      [default: $HOME/.local; env: NC_PREFIX]
@@ -35,7 +35,7 @@ Options:
 
 Examples:
   curl -fsSL https://raw.githubusercontent.com/nomancry-inprod/setup-nc/main/install.sh | sh
-  sh install.sh --version v0.0.41 --prefix /usr/local
+  sh install.sh --version v0.0.43 --prefix /usr/local
   sh install.sh --from-source --prefix "$HOME/.local"
   sh install.sh --dry-run
 EOF
