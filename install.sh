@@ -20,7 +20,7 @@ Usage: install.sh [OPTIONS]
 Install the Nomancry compiler binary from GitHub Releases or build from source.
 
 Options:
-  --version <ver>   Release version to install (e.g. 4.3.0, v4.3.0, or latest)
+  --version <ver>   Release version to install (e.g. 4.4.0, v4.4.0, or latest)
                     [default: latest; env: NC_VERSION]
   --prefix <dir>    Installation prefix; binary installs to <dir>/bin/nc
                     [default: $HOME/.local; env: NC_PREFIX]
@@ -31,7 +31,7 @@ Options:
 
 Examples:
   curl -fsSL https://github.com/nomancry-inprod/nomancry/releases/latest/download/install.sh | bash
-  bash scripts/install.sh --version v4.3.0 --prefix /usr/local
+  bash scripts/install.sh --version v4.4.0 --prefix /usr/local
   bash scripts/install.sh --from-source --prefix "$HOME/.local"
   bash scripts/install.sh --dry-run
 EOF
