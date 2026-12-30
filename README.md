@@ -15,7 +15,7 @@ Official GitHub Action and one-line installers for **[NC](https://github.com/nom
 ```yaml
 - uses: nomancry-inprod/setup-nc@v1
   with:
-    version: latest # or v3.6.0
+    version: latest # or v4.3.0
 - run: nc check --manifest nc.toml
 - run: nc audit --sarif src/main.nc > nc.sarif
 ```
@@ -24,7 +24,7 @@ Official GitHub Action and one-line installers for **[NC](https://github.com/nom
 
 | Input | Default | Description |
 | --- | --- | --- |
-| `version` | `latest` | NC version to install (e.g. `v3.6.0`, `3.6.0`, or `latest`) |
+| `version` | `latest` | NC version to install (e.g. `v4.3.0`, `4.3.0`, or `latest`) |
 | `github-token` | `${{ github.token }}` | GitHub token used to resolve the latest release without rate limits |
 | `verify-sha256` | `"true"` | Verify the downloaded release archive against `SHA256SUMS` |
 | `audit-pr` | `"false"` | Run `nc audit --diff --autonomy-gate` against `audit-base-ref` and append a capability summary to `GITHUB_STEP_SUMMARY` (Linux/macOS) |
@@ -34,7 +34,7 @@ Official GitHub Action and one-line installers for **[NC](https://github.com/nom
 
 | Output | Description |
 | --- | --- |
-| `version` | Resolved bare NC version (e.g. `3.6.0`) |
+| `version` | Resolved bare NC version (e.g. `4.3.0`) |
 | `bin-path` | Absolute path to the installed `nc` binary |
 
 ### Capability Escalation Gate (`--autonomy-gate`)
@@ -69,4 +69,4 @@ curl -fsSL https://raw.githubusercontent.com/nomancry-inprod/setup-nc/main/insta
 irm https://raw.githubusercontent.com/nomancry-inprod/setup-nc/main/install.ps1 | iex
 ```
 
-Both installers support pinning a version (e.g. `v3.6.0`), custom install prefixes, and dry-run inspection (`--dry-run` / `-DryRun`).
+Both installers support pinning a version (e.g. `v4.3.0`), custom install prefixes, and dry-run inspection (`--dry-run` / `-DryRun`).
