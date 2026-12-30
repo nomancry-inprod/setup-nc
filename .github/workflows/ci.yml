@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'assets/**'
+      - '**.md'
+      - 'LICENSE'
+  pull_request:
+    branches: [ main ]
+    paths-ignore:
+      - 'assets/**'
+      - '**.md'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: ${{ matrix.os }} / ${{ matrix.version }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # No macOS runner: NC v4.0.0 publishes no macOS archives.
+        os: [ ubuntu-latest, ubuntu-24.04-arm, windows-latest ]
+        version: [ latest, v4.0.0 ]
+    steps:
+      - uses: actions/checkout@v4
+      - id: setup
+        uses: ./
+        with:
+          version: ${{ matrix.version }}
+      - name: Verify nc is on PATH and matches the outputs
+        shell: bash
+        env:
+          REQUESTED: ${{ matrix.version }}
+          RESOLVED: ${{ steps.setup.outputs.version }}
+          BIN_PATH: ${{ steps.setup.outputs.bin-path }}
+        run: |
+          set -euo pipefail
+          test -f "${BIN_PATH}"
+          if [ "${REQUESTED}" != "latest" ]; then
+            test "${RESOLVED}" = "${REQUESTED#v}"
+          fi
+          # Ubuntu ships netcat as `nc`, so check the version text and not only the exit code.
+          VERSION_OUTPUT="$(nc --version)"
+          echo "${VERSION_OUTPUT}"
+          grep -qF "${RESOLVED}" <<< "${VERSION_OUTPUT}"
