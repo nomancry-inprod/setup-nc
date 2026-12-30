@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Nomancry one-command installer for Linux (x86_64/aarch64) and macOS (x86_64/arm64).
-# Repository: https://github.com/nomancry-inprod/nc
+# Repository: https://github.com/nomancry-inprod/nomancry
 
 set -eu
 
-REPO="nomancry-inprod/nc"
+REPO="nomancry-inprod/nomancry"
 DEFAULT_VERSION="latest"
 DEFAULT_PREFIX="${HOME:-/usr/local}/.local"
 
@@ -20,7 +20,7 @@ Usage: install.sh [OPTIONS]
 Install the Nomancry compiler binary from GitHub Releases or build from source.
 
 Options:
-  --version <ver>   Release version to install (e.g. 3.5.0, v3.5.0, or latest)
+  --version <ver>   Release version to install (e.g. 4.3.0, v4.3.0, or latest)
                     [default: latest; env: NC_VERSION]
   --prefix <dir>    Installation prefix; binary installs to <dir>/bin/nc
                     [default: $HOME/.local; env: NC_PREFIX]
@@ -30,8 +30,8 @@ Options:
   -h, --help        Show this help message and exit
 
 Examples:
-  curl -fsSL https://github.com/nomancry-inprod/nc/releases/latest/download/install.sh | bash
-  bash scripts/install.sh --version v3.5.0 --prefix /usr/local
+  curl -fsSL https://github.com/nomancry-inprod/nomancry/releases/latest/download/install.sh | bash
+  bash scripts/install.sh --version v4.3.0 --prefix /usr/local
   bash scripts/install.sh --from-source --prefix "$HOME/.local"
   bash scripts/install.sh --dry-run
 EOF

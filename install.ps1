@@ -2,7 +2,7 @@
 .SYNOPSIS
   Nomancry one-command installer for Windows (x86_64 and arm64).
 .PARAMETER Version
-  Release version to install (e.g. 3.5.0, v3.5.0, or latest). Default: latest.
+  Release version to install (e.g. 4.3.0, v4.3.0, or latest). Default: latest.
 .PARAMETER Prefix
   Installation prefix directory; binary goes to <Prefix>\bin\nc.exe.
 .PARAMETER DryRun
@@ -19,7 +19,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$Repo = "nomancry-inprod/nc"
+$Repo = "nomancry-inprod/nomancry"
 
 function Show-NomancryBanner {
     if ($env:NC_DISPLAY -eq "plain") { return }
