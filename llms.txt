@@ -1,6 +1,6 @@
 # setup-nc (`nomancry-inprod/setup-nc`)
 
-> Cross-platform installer scripts (`install.sh`, `install.ps1`) and GitHub Action (`action.yml`) for pinning the Nomancry (`nc` v4.4.0) compiler in local environments and CI.
+> Cross-platform installer scripts (`install.sh`, `install.ps1`) and GitHub Action (`action.yml`) for pinning the Nomancry (`nc` v0.0.41) compiler in local environments and CI.
 
 ## Primary Links
 - [README](README.md): Usage examples for shell, PowerShell, and GitHub Actions
