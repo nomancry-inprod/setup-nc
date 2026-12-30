@@ -30,9 +30,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # No macOS runner: NC v4.0.0 publishes no macOS archives.
+        # No macOS runner: NC v4.4.0 publishes no macOS archives.
         os: [ ubuntu-latest, ubuntu-24.04-arm, windows-latest ]
-        version: [ latest, v4.0.0 ]
+        version: [ latest, v4.4.0 ]
     steps:
       - uses: actions/checkout@v4
       - id: setup
