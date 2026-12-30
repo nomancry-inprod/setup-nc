@@ -55,3 +55,39 @@ jobs:
           VERSION_OUTPUT="$(nc --version)"
           echo "${VERSION_OUTPUT}"
           grep -qF "${RESOLVED}" <<< "${VERSION_OUTPUT}"
+
+  # TEMPORARY: removed before merge. Runs each consumer's own CI commands with the fixed action.
+  consumer:
+    name: consumer ${{ matrix.repo }}@${{ matrix.ref }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: [ ncp-db, ncp-broker, ncp-gateway, ncp-metrics, ncp-storage ]
+        ref: [ main ]
+        include:
+          - { repo: ncp-db, ref: refactor/rename-to-ncp-db }
+          - { repo: ncp-broker, ref: refactor/rename-to-ncp-db }
+          - { repo: ncp-storage, ref: fix/wal-durability-and-http-reads }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: action }
+      - uses: actions/checkout@v4
+        with:
+          repository: nomancry-inprod/${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          path: repo
+      - uses: ./action
+        with: { version: latest }
+      - name: nc check
+        working-directory: repo
+        run: nc check --manifest nc.toml
+      - name: nc test
+        if: ${{ !cancelled() }}
+        working-directory: repo
+        run: nc test src/main.nc
+      - name: nc build
+        if: ${{ !cancelled() }}
+        working-directory: repo
+        run: nc build --release src/main.nc
