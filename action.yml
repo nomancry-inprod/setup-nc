@@ -53,7 +53,14 @@ runs:
           if [ -n "${GITHUB_TOKEN:-}" ]; then
             AUTH_HEADER=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
           fi
-          VER=$(curl -fsSL "${AUTH_HEADER[@]}" https://api.github.com/repos/nomancry-inprod/nomancry/releases/latest | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
+          # Capture the whole response before parsing: piping curl into `grep -m1` closes the
+          # pipe early, and curl then exits 23, which pipefail turns into a step failure.
+          RELEASE_JSON="$(curl -fsSL "${AUTH_HEADER[@]}" https://api.github.com/repos/nomancry-inprod/nomancry/releases/latest)"
+          VER="$(sed -nE 's/^.*"tag_name": *"([^"]+)".*$/\1/p' <<< "${RELEASE_JSON}")"
+          if [ -z "${VER}" ]; then
+            echo "::error::Could not find tag_name in the latest nomancry-inprod/nomancry release response." >&2
+            exit 1
+          fi
         fi
         case "${VER}" in
           v*) TAG="${VER}"; BARE="${VER#v}" ;;
