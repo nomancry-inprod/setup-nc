@@ -2,7 +2,7 @@
 .SYNOPSIS
   Nomancry one-command installer for Windows (x86_64 and arm64).
 .PARAMETER Version
-  Release version to install (e.g. 0.0.43, v0.0.43, or latest). Default: latest.
+  Release version to install (e.g. 0.0.44, v0.0.44, or latest). Default: latest.
 .PARAMETER Prefix
   Installation prefix directory; binary goes to <Prefix>\bin\nc.exe.
 .PARAMETER DryRun
